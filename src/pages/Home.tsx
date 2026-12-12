@@ -61,7 +61,11 @@ export default function Home() {
         </div>
         <div>
           <h2 className="text-2xl font-bold">Academic support</h2>
-          <p className="mt-4 text-slate-700">Stuck on a problem? Soon you will be able to send your question to a tutor, choosing the subject and topic. For now, use the contact email in the footer.</p>
+          <p className="mt-4 text-slate-700">
+            Need help with your learning? Visit{" "}
+            <Link to="/contact" className="font-semibold underline">Contact Us</Link> or email{" "}
+            <a className="font-semibold underline" href="mailto:davidsarpong405@gmail.com">davidsarpong405@gmail.com</a>.
+          </p>
         </div>
       </section>
     </div>

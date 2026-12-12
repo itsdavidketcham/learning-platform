@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { setRememberDevice } from "../lib/authStorage";
 import { supabase } from "../lib/supabase";
 
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
@@ -9,6 +10,8 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberDevice, setRememberDeviceChoice] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,6 +31,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     setBusy(true);
     try {
       if (isRegister) {
+        setRememberDevice(true);
         const { data, error: authError } = await supabase.auth.signUp({
           email,
           password,
@@ -37,6 +41,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
         if (data.session) navigate("/dashboard", { replace: true });
         else setMessage("Account created. Check your email to confirm your address, then sign in.");
       } else {
+        setRememberDevice(rememberDevice);
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
         navigate("/dashboard", { replace: true });
@@ -95,17 +100,43 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
         </label>
         <label className="block text-sm font-semibold">
           Password
-          <input
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"
-            minLength={8}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            type="password"
-            value={password}
-          />
+          <div className="mt-1 flex">
+            <input
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              className="min-w-0 flex-1 rounded-l-lg border border-slate-300 px-3 py-2 font-normal"
+              minLength={8}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              type={showPassword ? "text" : "password"}
+              value={password}
+            />
+            <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}
+              className="rounded-r-lg border border-l-0 border-slate-300 px-3 text-xs font-semibold">
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
           {isRegister && <span className="mt-1 block text-xs font-normal text-slate-600">Use at least 8 characters.</span>}
         </label>
+        {!isRegister && (
+          <p className="text-right text-sm">
+            <Link className="font-semibold text-ink underline" to="/forgot-password">Forgot password?</Link>
+          </p>
+        )}
+        {!isRegister && (
+          <label className="flex items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={rememberDevice}
+              onChange={(event) => setRememberDeviceChoice(event.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-teal" />
+            <span>
+              <span className="font-semibold">Remember this device</span>
+              <span className="mt-0.5 block text-xs text-slate-600">
+                {rememberDevice
+                  ? "Stay signed in on this device."
+                  : "Use a temporary session that ends when this browser tab is closed."}
+              </span>
+            </span>
+          </label>
+        )}
         <button
           className="w-full rounded-lg bg-ink px-4 py-3 font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={busy || !supabase}
